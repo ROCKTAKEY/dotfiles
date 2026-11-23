@@ -17,6 +17,7 @@
              (srfi srfi-1)
              (roquix packages virtiofsd)
              (roquix services elogind)
+             (roquix services slurm)
              (roquix services tailscale)
              (roquix services process-exporter)
              (roquix services waydroid)
@@ -80,6 +81,11 @@
   ;; services, run 'guix system search KEYWORD' in a terminal.
   (services
    (append (list (service gnome-desktop-service-type)
+                 (service slurm-service-type
+                          (slurm-configuration
+                           (slurm-conf (local-file "slurm/slurm.conf"))
+                           (gres-conf (plain-file "gres.conf"
+                                                  "Name=gpu File=/dev/dri/by-path/pci-0000:03:00.0-render\n"))))
                  (service unified-elogind-service-type)
                  (service screen-locker-service-type
                           (screen-locker-configuration
