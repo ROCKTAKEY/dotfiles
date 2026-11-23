@@ -16,6 +16,7 @@
              (guix gexp)
              (srfi srfi-1)
              (roquix packages virtiofsd)
+             (roquix services elogind)
              (roquix services tailscale)
              (roquix services process-exporter)
              (roquix services waydroid)
@@ -23,7 +24,6 @@
              (nongnu system linux-initrd))
 (use-service-modules cups desktop monitoring networking ssh xorg docker virtualization syncthing nix sound)
 (use-package-modules linux package-management window-management virtualization)
-
 
 (operating-system
   (kernel linux)
@@ -80,6 +80,7 @@
   ;; services, run 'guix system search KEYWORD' in a terminal.
   (services
    (append (list (service gnome-desktop-service-type)
+                 (service unified-elogind-service-type)
                  (service screen-locker-service-type
                           (screen-locker-configuration
                            ;; the `name' property must be same as the name of the executable
@@ -251,6 +252,7 @@ COMMIT
                                  "50-xremap.rules"
                                  "KERNEL==\"uinput\", GROUP=\"input\", TAG+=\"uaccess\"")
                                 (udev-configuration-rules config)))))
+                            (delete elogind-service-type)
                             (delete pulseaudio-service-type))))
   (bootloader (bootloader-configuration
                 (bootloader grub-efi-bootloader)
