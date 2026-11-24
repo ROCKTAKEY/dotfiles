@@ -10,22 +10,20 @@
         "sway/workspaces",
         "sway/mode",
         "sway/scratchpad",
-      "custom/media",
-      "wlr/taskbar"
+        "wlr/taskbar"
     ],
     // "modules-center": [
     //     // "sway/window"
     // ],
     "modules-right": [
-        "mpd",
-        "idle_inhibitor",
+        "mpris",
+        "privacy",
+        "custom/capture-apps",
         "pulseaudio",
         "network",
         "power-profiles-daemon",
         "cpu",
         "memory",
-        "temperature",
-        "backlight",
         // "keyboard-state",
         // "sway/language",
         "battery",
@@ -78,31 +76,24 @@
         "tooltip": true,
         "tooltip-format": "{app}: {title}"
     },
-    "mpd": {
-        "format": "{stateIcon} {consumeIcon}{randomIcon}{repeatIcon}{singleIcon}{artist} - {album} - {title} ({elapsedTime:%M:%S}/{totalTime:%M:%S}) ⸨{songPosition}|{queueLength}⸩ {volume}% ",
-        "format-disconnected": "Disconnected ",
-        "format-stopped": "{consumeIcon}{randomIcon}{repeatIcon}{singleIcon}Stopped ",
-        "unknown-tag": "N/A",
-        "interval": 5,
-        "consume-icons": {
-            "on": " "
-        },
-        "random-icons": {
-            "off": "<span color=\"#f53c3c\"></span> ",
-            "on": " "
-        },
-        "repeat-icons": {
-            "on": " "
-        },
-        "single-icons": {
-            "on": "1 "
-        },
-        "state-icons": {
-            "paused": "",
-            "playing": ""
-        },
-        "tooltip-format": "MPD (connected)",
-        "tooltip-format-disconnected": "MPD (disconnected)"
+    "mpris": {
+        "player": "Feishin",
+        "format": " {artist} — {title}",
+        "max-length": 60
+    },
+    "privacy": {
+        "modules": [
+            { "type": "screenshare" },
+            { "type": "audio-in" },
+            { "type": "audio-out" }
+        ]
+    },
+    "custom/capture-apps": {
+        "exec": "pw-dump | jq -rc -f \"${WAYBAR_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/waybar}/capture-apps.jq\"",
+        "interval": 2,
+        "return-type": "json",
+        "escape": true,
+        "hide-empty-text": true
     },
     "idle_inhibitor": {
         "format": "{icon}",
@@ -178,11 +169,11 @@
     "network": {
         // "interface": "wlp2*", // (Optional) To force the use of this interface
         "format-wifi": "{essid} ({signalStrength}%) ",
-        "format-ethernet": "{ipaddr}/{cidr} 󿠗",
-        "tooltip-format": "{ifname} via {gwaddr} 󿠗",
+        "format-ethernet": "",
+        "tooltip-format": "{ifname}",
         "format-linked": "{ifname} (No IP) 󿠗",
         "format-disconnected": "Disconnected 󿠘",
-        "format-alt": "{ifname}: {ipaddr}/{cidr}"
+        "format-alt": "{ifname}"
     },
     "pulseaudio": {
         // "scroll-step": 1, // %, can be a float
@@ -202,18 +193,6 @@
             "default": ["", "", ""]
         },
         "on-click": "pavucontrol"
-    },
-    "custom/media": {
-        "format": "{icon} {text}",
-        "return-type": "json",
-        "max-length": 40,
-        "format-icons": {
-            "spotify": "",
-            "default": "🎜"
-        },
-        "escape": true,
-        "exec": "$HOME/.config/waybar/mediaplayer.py 2> /dev/null" // Script in resources folder
-        // "exec": "$HOME/.config/waybar/mediaplayer.py --player spotify 2> /dev/null" // Filter player based on name
     },
     "custom/power": {
         "format" : "⏻ ",

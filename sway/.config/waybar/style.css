@@ -50,7 +50,7 @@ button:hover {
 
 /* you can set a style on hover for any module like this */
 #pulseaudio:hover {
-    background-color: #a37800;
+    background-color: #47525b;
 }
 
 #workspaces button {
@@ -87,13 +87,12 @@ button:hover {
 #network,
 #pulseaudio,
 #wireplumber,
-#custom-media,
 #tray,
 #mode,
 #idle_inhibitor,
 #scratchpad,
 #power-profiles-daemon,
-#mpd {
+#mpris {
     padding: 0 10px;
     color: #ffffff;
 }
@@ -194,13 +193,13 @@ label:focus {
 }
 
 #pulseaudio {
-    background-color: #f1c40f;
-    color: #000000;
+    background-color: #343d44;
+    color: #edf0f2;
 }
 
 #pulseaudio.muted {
-    background-color: #90b1b1;
-    color: #2a5c45;
+    background-color: #303538;
+    color: #c3c9cd;
 }
 
 #wireplumber {
@@ -210,20 +209,6 @@ label:focus {
 
 #wireplumber.muted {
     background-color: #f53c3c;
-}
-
-#custom-media {
-    background-color: #66cc99;
-    color: #2a5c45;
-    min-width: 100px;
-}
-
-#custom-media.custom-spotify {
-    background-color: #66cc99;
-}
-
-#custom-media.custom-vlc {
-    background-color: #ffa000;
 }
 
 #temperature {
@@ -256,21 +241,23 @@ label:focus {
     color: #2d3436;
 }
 
-#mpd {
-    background-color: #66cc99;
-    color: #2a5c45;
+#mpris {
+    min-width: 240px;
+    background-color: #153d30;
+    color: #ffffff;
 }
 
+#mpris,
 #mpd.disconnected {
-    background-color: #f53c3c;
+    padding: 0 16px;
 }
 
-#mpd.stopped {
-    background-color: #90b1b1;
+#mpris.stopped {
+    background-color: #283039;
 }
 
-#mpd.paused {
-    background-color: #51a37a;
+#mpris.paused {
+    background-color: #34404a;
 }
 
 #language {
@@ -310,16 +297,38 @@ label:focus {
 }
 
 #privacy-item {
-    padding: 0 5px;
+    min-width: 92px;
+    padding: 0;
     color: white;
 }
 
+#privacy-item.screenshare,
+#privacy-item.audio-in {
+    color: #171717;
+    animation-duration: 0.75s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+@keyframes screenshare-pulse {
+    from { background-color: #ff756b; }
+    to { background-color: #ffc3bd; }
+}
+
 #privacy-item.screenshare {
-    background-color: #cf5700;
+    background-color: #ff756b;
+    animation-name: screenshare-pulse;
+}
+
+@keyframes microphone-pulse {
+    from { background-color: #ffd166; }
+    to { background-color: #fff2c7; }
 }
 
 #privacy-item.audio-in {
-    background-color: #1ca000;
+    background-color: #ffd166;
+    animation-name: microphone-pulse;
 }
 
 #privacy-item.audio-out {
