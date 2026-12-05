@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+launcher_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
+if [ "${1-}" = serve ]; then
+    for argument in "$@"; do
+        case "$argument" in
+            --port=*)
+                port=${argument#--port=}
+                case "$port" in
+                    ''|0|*[!0-9]*) continue ;;
+                esac
+                exec "$launcher_directory/guix-provider-network" --forward-port "$port" \
+                    extra-profile shell opencode t3code -- -- opencode "$@"
+                ;;
+        esac
+    done
+fi
+
+exec "$launcher_directory/guix-provider-network" \
+    extra-profile shell opencode t3code -- -- opencode "$@"

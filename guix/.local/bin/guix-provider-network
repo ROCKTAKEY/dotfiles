@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+
+guix="$HOME/.config/guix/current/bin/guix"
+# pasta runs the child as namespace root. Guix uses its caller identity
+# to choose the account and home directory inside the profile container.
+provider_uid=$(id -u)
+provider_gid=$(id -g)
+inbound_ports=127.0.0.1/auto
+if [ "${1-}" = --forward-port ]; then
+    inbound_ports=127.0.0.1/$2
+    shift 2
+fi
+# T3 serves its authenticated MCP endpoint on host loopback TCP port 3773.
+if [ "${1-}" = --share-localhost ]; then
+    shift
+    set -- -T auto -U auto -- \
+        unshare --user --map-user="$provider_uid" --map-group="$provider_gid" -- "$guix" "$@"
+else
+    set -- -T 3773 -U none -- \
+        unshare --user --map-user="$provider_uid" --map-group="$provider_gid" -- "$guix" "$@"
+fi
+exec "$guix" shell passt util-linux -- \
+    pasta --config-net --no-map-gw --host-lo-to-ns-lo \
+    -t "$inbound_ports" -u none "$@"

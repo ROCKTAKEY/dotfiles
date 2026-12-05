@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+launcher_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+. "$launcher_directory/codex-project-directory.sh"
+. "$launcher_directory/codex-exec-files.sh"
+codex_prepare_file_mounts "$@"
+
+# T3's provider probe reports only the exit code, so retain startup diagnostics.
+if [ "${1-}" = app-server ]; then
+    umask 077
+    exec 2>>"$HOME/.t3/userdata/logs/codex-with-guix.stderr.log"
+    printf '\n[codex-with-guix pid=%s cwd=%s]\n' "$$" "$PWD" >&2
+fi
+
+exec "$launcher_directory/guix-provider-network" \
+    extra-profile shell codex guix t3code -- \
+    ${codex_schema_mount:+"$codex_schema_mount"} \
+    ${codex_output_mount:+"$codex_output_mount"} -- codex "$@"

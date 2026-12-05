@@ -1,0 +1,30 @@
+#!/bin/sh
+set -eu
+
+launcher_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+. "$launcher_directory/codex-project-directory.sh"
+. "$launcher_directory/codex-exec-files.sh"
+codex_prepare_file_mounts "$@"
+
+# T3's provider probe reports only the exit code, so retain startup diagnostics.
+if [ "${1-}" = app-server ]; then
+    umask 077
+    exec 2>>"$HOME/.t3/userdata/logs/codex-guix-lllmmm.stderr.log"
+    printf '\n[codex-guix-lllmmm pid=%s cwd=%s]\n' "$$" "$PWD" >&2
+fi
+
+profile_path=$(readlink -f -- "$HOME/.codex/lllmmm.config.toml")
+profile_directory=$(dirname -- "$profile_path")
+lllmmm_home="$HOME/.t3/codex-home/lllmmm"
+mkdir -p -m 700 -- "$lllmmm_home"
+
+# The profile and model catalog may live outside the current project's mounts.
+# T3's homePath identifies host state; Codex uses its mounted default home.
+exec "$HOME/.config/guix/current/bin/guix" \
+    extra-profile shell codex t3code -- \
+    ${codex_schema_mount:+"$codex_schema_mount"} \
+    ${codex_output_mount:+"$codex_output_mount"} "--expose=$profile_directory" \
+    "--expose=$profile_directory/requirements.toml=/etc/codex/requirements.toml" \
+    "--share=$lllmmm_home=$HOME/.codex" -- \
+    env -u CODEX_HOME \
+    python3 -c "$(cat "$launcher_directory/codex-lllmm-config.py")" "$profile_path" "$@"
