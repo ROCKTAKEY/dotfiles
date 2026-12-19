@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-launcher_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+launcher_directory=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 . "$launcher_directory/codex-project-directory.sh"
 . "$launcher_directory/codex-exec-files.sh"
 codex_prepare_file_mounts "$@"
