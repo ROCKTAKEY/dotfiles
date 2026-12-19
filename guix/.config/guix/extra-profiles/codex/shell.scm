@@ -38,7 +38,7 @@
    (nesting? #t)
    (writable-root? #f)
    (emulate-fhs? #t)
-   (preserve '("^COLORTERM$"))
+   (preserve '("^COLORTERM$" "^GH_TOKEN$"))
    (mounts
     (append
      (home-mounts)

@@ -30,6 +30,7 @@ class ProjectLaunchTest(unittest.TestCase):
                         '  done\n'
                         '  exec "$@"\n'
                         'fi\n'
+                        'test "${GH_TOKEN-}" = "${EXPECTED_TOKEN-}" || exit 2\n'
                         'pwd -P\nprintf "%s\\n" "$@"\n')
         guix.chmod(0o755)
         (self.home / '.codex').mkdir()
@@ -37,6 +38,8 @@ class ProjectLaunchTest(unittest.TestCase):
         self.env = {k: v for k, v in os.environ.items()
                     if k != 'CODEX_PROJECT_DIRECTORY'}
         self.env['HOME'] = str(self.home)
+        self.env.pop('GH_TOKEN', None)
+        self.env['DBUS_SESSION_BUS_ADDRESS'] = 'unix:path=' + str(self.home / 'no-bus')
 
     def launch(self, name, cwd, project=None):
         env = self.env.copy()
@@ -45,6 +48,32 @@ class ProjectLaunchTest(unittest.TestCase):
         return subprocess.run([str(LOCAL / 'bin' / name), 'app-server',
                                '-c', 'model="with spaces"'],
                               cwd=cwd, env=env, text=True, capture_output=True)
+
+    def test_github_token_is_optional_and_kept_out_of_arguments_and_logs(self):
+        gh = self.home / 'gh'
+        gh.write_text('#!/bin/sh\n[ "$*" = "auth token -h github.com -u ROCKTAKEY" ] || exit 1\n'
+                      'echo dummy-token\nexit "${GH_EXIT:-0}"\n')
+        gh.chmod(0o755)
+        self.env['PATH'] = str(self.home) + os.pathsep + self.env['PATH']
+        for status, expected in [('0', 'dummy-token'), ('1', '')]:
+            self.env.update(GH_EXIT=status, EXPECTED_TOKEN=expected, GH_TOKEN='wrong-account')
+            result = self.launch('codex-guix', self.project)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            log = self.home / '.t3/userdata/logs/codex-guix.stderr.log'
+            self.assertNotIn('dummy-token', result.stdout + result.stderr + log.read_text())
+
+    def test_network_wrapper_and_other_providers_do_not_query_github(self):
+        gh = self.home / 'gh'
+        gh.write_text('#!/bin/sh\ntouch "$HOME/gh-called"\n')
+        gh.chmod(0o755)
+        self.env['PATH'] = str(self.home) + os.pathsep + self.env['PATH']
+        for args in [('guix-provider-network', 'extra-profile', 'shell', 'codex', 't3code'),
+                     ('opencode-guix', 'acp'), ('codex-guix-lllmmm', '--version')]:
+            with self.subTest(command=args):
+                (self.home / 'gh-called').unlink(missing_ok=True)
+                subprocess.run([LOCAL / 'bin' / args[0], *args[1:]], env=self.env,
+                               cwd=self.project, check=True, capture_output=True)
+                self.assertFalse((self.home / 'gh-called').exists())
 
     def test_home_launches_guix(self):
         alias = self.base / 'home-alias'

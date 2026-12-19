@@ -21,7 +21,8 @@ def exercise_profiles(guix, fj):
     home = Path.home()
     runtime = Path(os.environ["XDG_RUNTIME_DIR"])
     runtime.mkdir(parents=True, exist_ok=True)
-    for directory in [".codex", ".agents", ".config/gh", ".config/glab-cli", "project-a", "project-b"]:
+    for directory in [".codex", ".agents", ".t3/userdata/attachments",
+                      ".config/gh", ".config/glab-cli", "project-a", "project-b"]:
         (home / directory).mkdir(parents=True)
     for file in [".ssh/known_hosts", ".ssh/ai", ".ssh/ai.pub", ".config/git/config",
                  ".config/git/ignore", ".config/git/config.codex.local", ".gnupg/pubring.kbx",
@@ -63,6 +64,7 @@ import os
 import sys
 for name in sys.argv[1:]:
     assert os.environ[name] == name
+assert os.environ['GH_TOKEN'] == 'test-token'
 assert os.environ['COLORTERM'] == 'truecolor'
 assert 'NOT_T3_MCP_BEARER_TOKEN' not in os.environ
 assert 'T3CODEX_HOME' not in os.environ
@@ -139,6 +141,7 @@ def main():
             "--setenv", "XDG_RUNTIME_DIR", runtime, "--setenv", "WAYLAND_DISPLAY", "wayland-1",
             "--setenv", "DBUS_SESSION_BUS_ADDRESS", "unix:path=" + runtime + "/bus",
             *(argument for name in T3_VARIABLES for argument in ("--setenv", name, name)),
+            "--setenv", "GH_TOKEN", "test-token",
             "--setenv", "OTHER_SECRET", "excluded",
             "--setenv", "COLORTERM", "truecolor", "--setenv", "T3CODEX_HOME", "excluded",
             "--setenv", "NOT_T3_MCP_BEARER_TOKEN", "excluded",
