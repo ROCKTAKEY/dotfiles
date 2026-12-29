@@ -127,7 +127,7 @@
         "tooltip": false
     },
     "memory": {
-        "format": "{}% "
+        "format": "{}%"
     },
     "custom/gpu": {
         "exec": "exec sh \"${WAYBAR_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/waybar}/gpu.sh\"",
