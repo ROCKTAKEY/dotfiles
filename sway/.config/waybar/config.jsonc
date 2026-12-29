@@ -79,7 +79,11 @@
     "mpris": {
         "player": "Feishin",
         "format": " {artist} — {title}",
-        "max-length": 60
+        "min-length": 60,
+        "max-length": 90,
+        "artist-len": 90,
+        "title-len": 90,
+        "tooltip-format": "{artist} — {title}"
     },
     "privacy": {
         "modules": [

@@ -242,7 +242,6 @@ label:focus {
 }
 
 #mpris {
-    min-width: 240px;
     background-color: #153d30;
     color: #ffffff;
 }
