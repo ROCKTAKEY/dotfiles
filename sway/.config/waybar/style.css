@@ -81,6 +81,7 @@ button:hover {
 #battery,
 #cpu,
 #memory,
+#custom-gpu,
 #disk,
 #temperature,
 #backlight,
@@ -174,6 +175,25 @@ label:focus {
 
 #memory {
     background-color: #9b59b6;
+}
+
+/* Cica at 20px uses 10px per digit. The three spaces hold the VRAM icon. */
+#custom-gpu {
+    font-family: Cica, monospace;
+    background-color: #14656b;
+    background-image: url("gpu.svg"), url("vram.svg");
+    background-repeat: no-repeat, no-repeat;
+    background-size: 26px 18px, 20px 18px;
+    background-position: 6px center, 72px center;
+    padding: 0 6px 0 36px;
+}
+
+#custom-gpu.single-digit {
+    background-position: 6px center, 62px center;
+}
+
+#custom-gpu.triple-digit {
+    background-position: 6px center, 82px center;
 }
 
 #disk {

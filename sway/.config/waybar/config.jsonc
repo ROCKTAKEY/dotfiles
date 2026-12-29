@@ -24,6 +24,7 @@
         "power-profiles-daemon",
         "cpu",
         "memory",
+        "custom/gpu",
         // "keyboard-state",
         // "sway/language",
         "battery",
@@ -127,6 +128,11 @@
     },
     "memory": {
         "format": "{}% "
+    },
+    "custom/gpu": {
+        "exec": "exec sh \"${WAYBAR_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/waybar}/gpu.sh\"",
+        "return-type": "json",
+        "hide-empty-text": true
     },
     "temperature": {
         // "thermal-zone": 2,
