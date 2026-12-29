@@ -123,7 +123,7 @@
       "interval": 1
     },
     "cpu": {
-        "format": "{usage}% ",
+        "format": "{usage}%",
         "tooltip": false
     },
     "memory": {

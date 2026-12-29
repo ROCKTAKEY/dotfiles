@@ -168,7 +168,13 @@ label:focus {
     background-color: #000000;
 }
 
+/* SVGs have twice their CSS dimensions for HiDPI rendering. */
 #cpu {
+    background-image: url("cpu.svg");
+    background-size: 22px 22px;
+    background-repeat: no-repeat;
+    background-position: 6px center;
+    padding: 0 6px 0 32px;
     background-color: #2ecc71;
     color: #000000;
 }
