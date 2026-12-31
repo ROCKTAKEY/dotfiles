@@ -6,11 +6,9 @@
         (load (string-append (dirname (current-filename))
                              "/../git-worktree.scm")))
        (state-directory (string-append project-directory "/.guix-shell"))
-       (signing-key-file
-        (string-append home "/.gnupg/private-keys-v1.d/"
-                       "BC20FD0C1F13E0C63A98552620D00C487E3370C2.key"))
        (runtime-directory
-        (string-append "/run/user/" (number->string (getuid)))))
+        (string-append "/run/user/" (number->string (getuid))))
+       (agent-socket (string-append runtime-directory "/gnupg/S.gpg-agent")))
   (define (share-state-directory name target)
     (share (string-append state-directory "/" name)
            #:target target
@@ -32,6 +30,10 @@
               '(".codex" ".agents" "dotfiles" ".config/gh" ".config/glab-cli"
                 ".config/git/ignore" ".config/git/config")))))
 
+  ;; Start the host agent before Guix resolves the socket mount.
+  (unless (zero? (system* "gpgconf" "--launch" "gpg-agent"))
+    (error "Could not start the host GPG agent"))
+
   (shell-configuration
    (container? #t)
    (network? #t)
@@ -49,7 +51,8 @@
            (expose (string-append home "/.ssh/known_hosts"))
            (expose (string-append home "/.ssh/ai"))
            (expose (string-append home "/.ssh/ai.pub"))
-           (expose signing-key-file)
+           ;; Only forward the restricted socket, never the host key files.
+           (expose (string-append agent-socket ".extra") #:target agent-socket)
            (expose (string-append home "/.gnupg/pubring.kbx"))
            (share (string-append home "/.config/git/config.codex.local")
                   #:target (string-append home "/.config/git/config.local")))))))

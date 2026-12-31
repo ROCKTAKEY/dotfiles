@@ -25,16 +25,35 @@ def exercise_profiles(guix, fj):
                       ".config/gh", ".config/glab-cli", "project-a", "project-b"]:
         (home / directory).mkdir(parents=True)
     for file in [".ssh/known_hosts", ".ssh/ai", ".ssh/ai.pub", ".config/git/config",
-                 ".config/git/ignore", ".config/git/config.codex.local", ".gnupg/pubring.kbx",
-                 ".gnupg/private-keys-v1.d/BC20FD0C1F13E0C63A98552620D00C487E3370C2.key"]:
+                 ".config/git/ignore", ".config/git/config.codex.local"]:
         path = home / file
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(path.name)
+
+    # Use the same keybox layout as the host, even when GPG defaults to keyboxd.
+    (home / ".gnupg").mkdir(mode=0o700)
+    (home / ".gnupg/pubring.kbx").touch()
+    subprocess.run(["gpg", "--batch", "--passphrase", "", "--quick-gen-key",
+                    "Fixture <test@example.invalid>", "ed25519", "sign", "0"], check=True)
 
     def run(profiles, command, project="project-a"):
         return subprocess.check_output(
             [guix, "extra-profile", "shell", *profiles, "--", "--", *command],
             cwd=home / project, text=True, timeout=90)
+
+    subprocess.run(["gpgconf", "--kill", "gpg-agent"], check=True)
+    for project in ("project-a", "."):
+        socket_inode = run(["codex"], [sys.executable, "-c", """
+import os, subprocess, sys
+from pathlib import Path
+print(Path(f'/run/user/{os.getuid()}/gnupg/S.gpg-agent').stat().st_ino)
+assert not list((Path.home() / '.gnupg/private-keys-v1.d').glob('*.key'))
+subprocess.run([sys.argv[1], '--batch', '--no-autostart', '--detach-sign',
+                '--output', 'proof.sig'], input=b'proof', check=True)
+""", shutil.which("gpg")], project=project)
+        assert int(socket_inode) == (runtime / "gnupg/S.gpg-agent.extra").stat().st_ino
+        subprocess.run(["gpg", "--verify", str(home / project / "proof.sig"), "-"],
+                       input=b"proof", check=True)
 
     run(["codex"], [sys.executable, "-c", """
 import errno
