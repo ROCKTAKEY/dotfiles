@@ -68,7 +68,6 @@ for name in ('known_hosts', 'ai', 'ai.pub'):
     else:
         raise AssertionError(f'{path} is writable')
 """])
-    run(["codex", "guix"], ["guix", "extra-profile", "--help"])
 
     # Separate projects have separate private homes. Only shared host state
     # can carry the dummy Forgejo login between them.

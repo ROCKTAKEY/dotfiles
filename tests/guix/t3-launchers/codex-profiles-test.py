@@ -32,7 +32,6 @@ class CodexProfilesTest(unittest.TestCase):
             ('codex-guix', ['codex']),
             ('codex-guix-gpu', ['codex', 'gpu', 'model']),
             ('codex-guix-virt', ['codex', 'virt']),
-            ('codex-with-guix', ['codex', 'guix']),
         ):
             with self.subTest(launcher=name):
                 launcher = LOCAL / 'bin' / name

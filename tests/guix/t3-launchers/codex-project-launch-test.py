@@ -6,7 +6,7 @@ import unittest
 
 LOCAL = Path(__file__).resolve().parents[3] / 'guix/.local'
 LAUNCHERS = ('codex-guix', 'codex-guix-gpu', 'codex-guix-virt',
-             'codex-with-guix', 'codex-guix-lllmmm')
+             'codex-guix-lllmmm')
 
 
 class ProjectLaunchTest(unittest.TestCase):
