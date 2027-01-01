@@ -38,14 +38,14 @@ def exercise_profiles(guix, fj):
 
     def run(profiles, command, project="project-a"):
         return subprocess.check_output(
-            [guix, "extra-profile", "shell", *profiles, "--", "--", *command],
+            [guix, "extra-profile", "shell", "agent", *profiles, "--", "--", *command],
             cwd=home / project, text=True, timeout=90)
 
     (home / ".agents/AGENTS.md").write_text("fixture instructions")
     (home / ".codex/AGENTS.md").symlink_to("../.agents/AGENTS.md")
     (home / "dotfiles/probe").touch()
     (home / "dotfiles/subproject").mkdir()
-    # Model Stow links to files also mounted individually by Codex.
+    # Model Stow links to files also mounted individually by the agent profile.
     for name in ("config", "ignore"):
         path = home / ".config/git" / name
         path.rename(home / "dotfiles" / name)
@@ -59,16 +59,6 @@ def exercise_profiles(guix, fj):
     (home / ".config/git/config.local").touch()
     (home / ".gnupg/probe").touch()
     (home / ".t3/userdata/attachments/probe").touch()
-    run(["codex", "t3code"], [sys.executable, "-c", """
-import sys
-from pathlib import Path
-for name in sys.argv[1:]:
-    with Path(name).open('a') as file:
-        file.write(' edited')
-""", *editable], project=".")
-    for name in editable:
-        assert (home / name).read_text().endswith(" edited"), name
-    assert (home / ".config/git/config.codex.local").read_text() == "config.codex.local"
 
     def check_read_only(profiles, project, *paths):
         run(profiles, [sys.executable, "-c", """
@@ -85,11 +75,32 @@ for name in sys.argv[1:]:
         raise AssertionError(f'{path} is writable')
 """, *paths], project=project)
 
-    check_read_only(["codex", "t3code"], ".", ".t3/userdata/attachments/probe")
-    check_read_only(["opencode", "t3code"], ".", ".t3/userdata/attachments/probe")
-    check_read_only(["codex", "t3code"], "project-a", ".t3/userdata/attachments/probe",
-                    ".config/git/config.local", ".config/git/config", ".config/git/ignore",
-                    ".ssh/known_hosts", ".ssh/ai", ".ssh/ai.pub")
+    for provider in ("opencode", "codex"):
+        run([provider, "t3code"], [sys.executable, "-c", """
+import sys
+from pathlib import Path
+for name in sys.argv[2:]:
+    with Path(name).open('a') as file:
+        file.write(' ' + sys.argv[1])
+""", provider, *editable], project=".")
+        for name in editable:
+            assert (home / name).read_text().endswith(" " + provider), name
+        assert (home / ".config/git/config.codex.local").read_text() == "config.codex.local"
+        check_read_only([provider, "t3code"], ".", ".t3/userdata/attachments/probe")
+        check_read_only([provider, "t3code"], "project-a", ".t3/userdata/attachments/probe",
+                        ".config/git/config.local", ".config/git/config", ".config/git/ignore",
+                        ".ssh/known_hosts", ".ssh/ai", ".ssh/ai.pub")
+
+    run(["opencode"], [sys.executable, "-c", """
+from pathlib import Path
+home = Path.home()
+assert (home / '.agents/AGENTS.md').read_text() == 'fixture instructions'
+assert (home / '.config/git/config.local').read_text() == 'config.codex.local'
+assert not (home / '.codex/AGENTS.md').exists()
+assert not (home / 'dotfiles/probe').exists()
+(home / '.local/share/opencode/probe').touch()
+"""], project="project-b")
+    assert (home / ".local/share/opencode/probe").is_file()
 
     for project in ("project-a", "dotfiles/subproject", "dotfiles"):
         run(["codex"], [sys.executable, "-c", """
@@ -104,13 +115,13 @@ else:
     assert not (root / 'probe').exists()
 assert (home / '.config/git/config.local').read_text() == 'config.codex.local'
 for name in ('known_hosts', 'ai', 'ai.pub'):
-    assert (home / '.ssh' / name).read_text() == name + ' edited'
+    assert (home / '.ssh' / name).read_text().startswith(name)
 """], project=project)
     assert (home / "dotfiles/probe").read_text() == "edited"
 
     subprocess.run(["gpgconf", "--kill", "gpg-agent"], check=True)
-    for project in ("project-a", "."):
-        socket_inode = run(["codex"], [sys.executable, "-c", """
+    for provider, project in (("codex", "project-a"), ("opencode", "project-b"), ("codex", ".")):
+        socket_inode = run([provider], [sys.executable, "-c", """
 import os, subprocess, sys
 from pathlib import Path
 print(Path(f'/run/user/{os.getuid()}/gnupg/S.gpg-agent').stat().st_ino)

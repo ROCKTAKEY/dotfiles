@@ -12,11 +12,11 @@ if [ "${1-}" = serve ]; then
                     ''|0|*[!0-9]*) continue ;;
                 esac
                 exec "$launcher_directory/guix-provider-network" --forward-port "$port" \
-                    extra-profile shell opencode t3code -- -- opencode "$@"
+                    extra-profile shell agent opencode t3code -- -- opencode "$@"
                 ;;
         esac
     done
 fi
 
 exec "$launcher_directory/guix-provider-network" \
-    extra-profile shell opencode t3code -- -- opencode "$@"
+    extra-profile shell agent opencode t3code -- -- opencode "$@"

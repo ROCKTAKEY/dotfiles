@@ -12,6 +12,7 @@
         "sed"
         "bash"
         "git"
+        "gnupg"
         "forgejo-cli"
         "git-credential-oauth"
         "python"

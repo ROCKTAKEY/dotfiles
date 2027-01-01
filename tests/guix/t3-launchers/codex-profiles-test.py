@@ -51,7 +51,7 @@ class CodexProfilesTest(unittest.TestCase):
                             )
                             self.assertEqual(
                                 result.stdout.splitlines(),
-                                [*network_prefix(guix), 'extra-profile', 'shell', *profiles, 't3code', '--', '--', 'codex', *arguments],
+                                [*network_prefix(guix), 'extra-profile', 'shell', 'agent', *profiles, 't3code', '--', '--', 'codex', *arguments],
                             )
 
     def test_opencode_preserves_t3_environment_and_argument_boundaries(self):
@@ -75,7 +75,7 @@ class CodexProfilesTest(unittest.TestCase):
                     self.assertEqual(
                         result.stdout.splitlines(),
                         [*network_prefix(guix, inbound_port), 'extra-profile', 'shell',
-                         'opencode', 't3code', '--', '--', 'opencode', *args],
+                         'agent', 'opencode', 't3code', '--', '--', 'opencode', *args],
                     )
 
     def test_lllmmm_app_server_loads_profile_and_exposes_its_assets(self):
@@ -110,7 +110,7 @@ class CodexProfilesTest(unittest.TestCase):
                 capture_output=True, text=True, check=True,
             )
             guix_args = (home / 'guix-args').read_text().splitlines()
-            self.assertEqual(guix_args[:5], ['extra-profile', 'shell', 'codex', 't3code', '--'])
+            self.assertEqual(guix_args[:6], ['extra-profile', 'shell', 'agent', 'codex', 't3code', '--'])
             self.assertIn('--expose=' + str(profile_dir), guix_args)
             isolated_home = home / f'.t3/codex-home/{provider}'
             self.assertIn('--share=' + str(isolated_home) + '=' + str(home / '.codex'), guix_args)

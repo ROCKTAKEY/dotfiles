@@ -14,6 +14,6 @@ if [ "${1-}" = app-server ]; then
     printf '\n[codex-guix pid=%s cwd=%s]\n' "$$" "$PWD" >&2
 fi
 
-exec "$launcher_directory/guix-provider-network" extra-profile shell codex t3code -- \
+exec "$launcher_directory/guix-provider-network" extra-profile shell agent codex t3code -- \
     ${codex_schema_mount:+"$codex_schema_mount"} \
     ${codex_output_mount:+"$codex_output_mount"} -- codex "$@"

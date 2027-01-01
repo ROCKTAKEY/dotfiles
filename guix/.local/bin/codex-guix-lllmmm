@@ -21,7 +21,7 @@ mkdir -p -m 700 -- "$lllmmm_home"
 # The profile and model catalog may live outside the current project's mounts.
 # T3's homePath identifies host state; Codex uses its mounted default home.
 exec "$HOME/.config/guix/current/bin/guix" \
-    extra-profile shell codex t3code -- \
+    extra-profile shell agent codex t3code -- \
     ${codex_schema_mount:+"$codex_schema_mount"} \
     ${codex_output_mount:+"$codex_output_mount"} "--expose=$profile_directory" \
     "--expose=$profile_directory/requirements.toml=/etc/codex/requirements.toml" \

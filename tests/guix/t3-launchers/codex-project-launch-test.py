@@ -67,7 +67,7 @@ class ProjectLaunchTest(unittest.TestCase):
         gh.write_text('#!/bin/sh\ntouch "$HOME/gh-called"\n')
         gh.chmod(0o755)
         self.env['PATH'] = str(self.home) + os.pathsep + self.env['PATH']
-        for args in [('guix-provider-network', 'extra-profile', 'shell', 'codex', 't3code'),
+        for args in [('guix-provider-network', 'extra-profile', 'shell', 'agent', 'codex', 't3code'),
                      ('opencode-guix', 'acp'), ('codex-guix-lllmmm', '--version')]:
             with self.subTest(command=args):
                 (self.home / 'gh-called').unlink(missing_ok=True)
