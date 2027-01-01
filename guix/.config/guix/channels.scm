@@ -35,8 +35,13 @@
        ;;    (openpgp-fingerprint
        ;;     "F695 F39E C625 E081 33B5  759F 0FC6 8703 75EF E2F5"))))
        (channel
-         (name 'roquix)
-        (url "https://github.com/ROCKTAKEY/roquix"))
+        (name 'roquix)
+        (url "https://github.com/ROCKTAKEY/roquix")
+        (introduction
+         (make-channel-introduction
+          "7b57670de5a7a87865f04e0a6e64f914555af1ef"
+          (openpgp-fingerprint
+           "03FB E296 FA1A 3BD4 96D2  54A3 9EE1 4034 3FB4 91CD"))))
        (channel
         (name 'rosenthal)
         (url "https://codeberg.org/hako/rosenthal.git")

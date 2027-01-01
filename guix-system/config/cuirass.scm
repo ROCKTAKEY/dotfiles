@@ -23,7 +23,12 @@
       (channels
        (cons* (channel
                (name 'roquix)
-               (url "https://github.com/ROCKTAKEY/roquix"))
+               (url "https://github.com/ROCKTAKEY/roquix")
+               (introduction
+                (make-channel-introduction
+                 "7b57670de5a7a87865f04e0a6e64f914555af1ef"
+                 (openpgp-fingerprint
+                  "03FB E296 FA1A 3BD4 96D2  54A3 9EE1 4034 3FB4 91CD"))))
               %default-channels)))
      (specification
       (name "guix-jp")
