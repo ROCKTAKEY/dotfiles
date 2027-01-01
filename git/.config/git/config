@@ -30,7 +30,8 @@
   helper = !glab auth git-credential
 
 [credential "https://forgejo.tail09c0.ts.net/"]
-  helper = "!f() { if test \"$1\" = get; then jq -er '.hosts[\"forgejo.tail09c0.ts.net\"] | select((.name | length) > 0 and (.token | length) > 0) | \"username=\\(.name)\\npassword=\\(.token)\"' \"${XDG_DATA_HOME:-$HOME/.local/share}/forgejo-cli/keys.json\"; fi; }; f"
+  username = rocktakey
+  helper = "!f() { if test \"$1\" = get; then jq -er '.hosts[\"forgejo.tail09c0.ts.net\"] | select((.token | length) > 0) | \"password=\\(.token)\"' \"${XDG_DATA_HOME:-$HOME/.local/share}/forgejo-cli/keys.json\"; fi; }; f"
   helper = cache --timeout 21600
   helper = oauth
 
