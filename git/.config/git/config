@@ -3,7 +3,7 @@
 [gpg]
 	program = gpg
 [user]
-	email = rocktakey@gmail.com
+	email = me@rocktakey.com
 	name = ROCKTAKEY
 [commit]
 	gpgsign = true
