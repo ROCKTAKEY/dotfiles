@@ -41,33 +41,87 @@ def exercise_profiles(guix, fj):
             [guix, "extra-profile", "shell", *profiles, "--", "--", *command],
             cwd=home / project, text=True, timeout=90)
 
-    subprocess.run(["gpgconf", "--kill", "gpg-agent"], check=True)
-    for project in ("project-a", "."):
-        socket_inode = run(["codex"], [sys.executable, "-c", """
-import os, subprocess, sys
-from pathlib import Path
-print(Path(f'/run/user/{os.getuid()}/gnupg/S.gpg-agent').stat().st_ino)
-assert not list((Path.home() / '.gnupg/private-keys-v1.d').glob('*.key'))
-subprocess.run([sys.argv[1], '--batch', '--no-autostart', '--detach-sign',
-                '--output', 'proof.sig'], input=b'proof', check=True)
-""", shutil.which("gpg")], project=project)
-        assert int(socket_inode) == (runtime / "gnupg/S.gpg-agent.extra").stat().st_ino
-        subprocess.run(["gpg", "--verify", str(home / project / "proof.sig"), "-"],
-                       input=b"proof", check=True)
+    (home / ".agents/AGENTS.md").write_text("fixture instructions")
+    (home / ".codex/AGENTS.md").symlink_to("../.agents/AGENTS.md")
+    (home / "dotfiles/probe").touch()
+    (home / "dotfiles/subproject").mkdir()
+    # Model Stow links to files also mounted individually by Codex.
+    for name in ("config", "ignore"):
+        path = home / ".config/git" / name
+        path.rename(home / "dotfiles" / name)
+        path.symlink_to(home / "dotfiles" / name)
 
-    run(["codex"], [sys.executable, "-c", """
-import errno
+    # HOME launches edit the actual host files, including the personal Git
+    # configuration that is replaced by config.codex.local in projects.
+    editable = ("dotfiles/probe", ".config/git/config", ".config/git/ignore",
+                ".config/git/config.local", ".ssh/known_hosts", ".ssh/ai",
+                ".ssh/ai.pub", ".gnupg/probe")
+    (home / ".config/git/config.local").touch()
+    (home / ".gnupg/probe").touch()
+    (home / ".t3/userdata/attachments/probe").touch()
+    run(["codex", "t3code"], [sys.executable, "-c", """
+import sys
 from pathlib import Path
-for name in ('known_hosts', 'ai', 'ai.pub'):
-    path = Path.home() / '.ssh' / name
-    assert path.read_text() == name
+for name in sys.argv[1:]:
+    with Path(name).open('a') as file:
+        file.write(' edited')
+""", *editable], project=".")
+    for name in editable:
+        assert (home / name).read_text().endswith(" edited"), name
+    assert (home / ".config/git/config.codex.local").read_text() == "config.codex.local"
+
+    def check_read_only(profiles, project, *paths):
+        run(profiles, [sys.executable, "-c", """
+import errno, sys
+from pathlib import Path
+for name in sys.argv[1:]:
+    path = Path.home() / name
+    assert path.is_file(), path
     try:
         path.open('ab').close()
     except OSError as error:
         assert error.errno == errno.EROFS, error
     else:
         raise AssertionError(f'{path} is writable')
-"""])
+""", *paths], project=project)
+
+    check_read_only(["codex", "t3code"], ".", ".t3/userdata/attachments/probe")
+    check_read_only(["opencode", "t3code"], ".", ".t3/userdata/attachments/probe")
+    check_read_only(["codex", "t3code"], "project-a", ".t3/userdata/attachments/probe",
+                    ".config/git/config.local", ".config/git/config", ".config/git/ignore",
+                    ".ssh/known_hosts", ".ssh/ai", ".ssh/ai.pub")
+
+    for project in ("project-a", "dotfiles/subproject", "dotfiles"):
+        run(["codex"], [sys.executable, "-c", """
+from pathlib import Path
+home = Path.home()
+root = home / 'dotfiles'
+Path('project-write').touch()
+assert (home / '.codex/AGENTS.md').read_text() == 'fixture instructions'
+if Path.cwd() == root:
+    (root / 'probe').write_text('edited')
+else:
+    assert not (root / 'probe').exists()
+assert (home / '.config/git/config.local').read_text() == 'config.codex.local'
+for name in ('known_hosts', 'ai', 'ai.pub'):
+    assert (home / '.ssh' / name).read_text() == name + ' edited'
+"""], project=project)
+    assert (home / "dotfiles/probe").read_text() == "edited"
+
+    subprocess.run(["gpgconf", "--kill", "gpg-agent"], check=True)
+    for project in ("project-a", "."):
+        socket_inode = run(["codex"], [sys.executable, "-c", """
+import os, subprocess, sys
+from pathlib import Path
+print(Path(f'/run/user/{os.getuid()}/gnupg/S.gpg-agent').stat().st_ino)
+if Path.cwd() != Path.home():
+    assert not list((Path.home() / '.gnupg/private-keys-v1.d').glob('*.key'))
+subprocess.run([sys.argv[1], '--batch', '--no-autostart', '--detach-sign',
+                '--output', 'proof.sig'], input=b'proof', check=True)
+""", shutil.which("gpg")], project=project)
+        assert int(socket_inode) == (runtime / "gnupg/S.gpg-agent.extra").stat().st_ino
+        subprocess.run(["gpg", "--verify", str(home / project / "proof.sig"), "-"],
+                       input=b"proof", check=True)
 
     # Separate projects have separate private homes. Only shared host state
     # can carry the dummy Forgejo login between them.
